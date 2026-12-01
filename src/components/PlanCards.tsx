@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { usePlan } from '@/hooks/usePlan';
 import { useToast } from '@/hooks/use-toast';
-import { CHECKOUT_URLS, PLANS, RANK, type PlanId } from '@/lib/plans';
+import { PADDLE_PRICES, PLANS, RANK, type PlanId } from '@/lib/plans';
 import { cn } from '@/lib/utils';
 
 export const GoogleG = () => (
@@ -78,7 +78,7 @@ export const PlanCards: React.FC<{ highlight?: PlanId }> = ({ highlight = 'pro' 
                 <Button
                   className={cn('w-full h-11 gap-2 rounded-full', featured && 'bg-foreground text-background hover:bg-foreground/85')}
                   variant={featured ? 'default' : 'outline'}
-                  disabled={busy !== null || !CHECKOUT_URLS[p.id]}
+                  disabled={busy !== null || !PADDLE_PRICES[p.id]}
                   onClick={() => pick(p.id)}
                 >
                   {busy === p.id ? (
@@ -104,14 +104,14 @@ export const PlansDialog: React.FC = () => {
         <DialogHeader>
           <DialogTitle>Send bigger files</DialogTitle>
           <DialogDescription>
-            Same DefyShare, bigger uploads. Original quality, no app, cancel anytime. Payments are handled securely by Lemon Squeezy.
+            Same DefyShare, bigger uploads. Original quality, no app, cancel anytime. Payments are handled securely by Paddle.
           </DialogDescription>
         </DialogHeader>
         <div className="pt-3">
           <PlanCards />
         </div>
         <p className="text-xs text-muted-foreground text-center">
-          Already bought a plan? Paste your license key in Settings.
+          Already subscribed? Sign in with the same email and your plan unlocks.
         </p>
       </DialogContent>
     </Dialog>

@@ -11,7 +11,7 @@ export const toB2Path = (key: string) => B2_PREFIX + key;
 export const b2Key = (p: string) => p.slice(B2_PREFIX.length);
 
 /** Proof of plan sent with upload requests so the server allows bigger files. */
-export type PlanAuth = { token?: string; license?: string };
+export type PlanAuth = { token?: string };
 let planAuth: () => Promise<PlanAuth> = async () => ({});
 export const setPlanAuthProvider = (fn: () => Promise<PlanAuth>) => {
   planAuth = fn;

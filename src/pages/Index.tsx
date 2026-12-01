@@ -485,7 +485,7 @@ const Index = ({ intent }: { intent?: IntentPage }) => {
           <section id="plans" className="mt-12 scroll-mt-24">
             <h2 className="text-2xl font-medium tracking-tight">Send bigger files</h2>
             <p className="mt-1 mb-4 max-w-xl text-[15px] leading-relaxed text-muted-foreground">
-              Pick a plan, sign in with Google or email, and pay securely with Lemon Squeezy.
+              Pick a plan, sign in with Google or email, and pay securely with Paddle.
             </p>
             <PlanCards />
           </section>

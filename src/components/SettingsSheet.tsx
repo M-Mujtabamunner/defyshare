@@ -7,7 +7,7 @@ import { Switch } from '@/components/ui/switch';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import HeaderButton from '@/components/HeaderButton';
 import InstallButton from '@/components/InstallButton';
-import LicenseSection from '@/components/LicenseSection';
+import BillingSection from '@/components/BillingSection';
 import { PLANS_ENABLED } from '@/data/features';
 import { AppearanceControls } from '@/components/AppearanceMenu';
 import { useAuth } from '@/hooks/useAuth';
@@ -75,7 +75,7 @@ const SettingsSheet: React.FC = () => {
         </SheetHeader>
 
         <div className="mt-6 space-y-6">
-          {PLANS_ENABLED && <LicenseSection />}
+          {PLANS_ENABLED && <BillingSection />}
 
           <InstallButton full />
 

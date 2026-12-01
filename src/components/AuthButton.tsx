@@ -19,7 +19,7 @@ import {
 /** Header "Sign in with Google" button; once signed in, an avatar menu with the plan. */
 const AuthButton: React.FC = () => {
   const { user } = useAuth();
-  const { plan, limit, portalUrl, setPlansOpen, setSignInOpen } = usePlan();
+  const { plan, limit, hasBilling, setPlansOpen, setSignInOpen, openBillingPortal } = usePlan();
   const { toast } = useToast();
 
   if (!user) {
@@ -78,12 +78,13 @@ const AuthButton: React.FC = () => {
             {paid ? 'Upgrade to Pro' : 'Upgrade'}
           </DropdownMenuItem>
         )}
-        {portalUrl && (
-          <DropdownMenuItem asChild className="gap-2">
-            <a href={portalUrl} target="_blank" rel="noopener noreferrer">
-              <CreditCard className="w-4 h-4" />
-              Manage subscription
-            </a>
+        {hasBilling && (
+          <DropdownMenuItem
+            onClick={() => openBillingPortal().catch((e) => toast({ title: e.message, variant: 'destructive' }))}
+            className="gap-2"
+          >
+            <CreditCard className="w-4 h-4" />
+            Manage billing
           </DropdownMenuItem>
         )}
         <DropdownMenuItem
