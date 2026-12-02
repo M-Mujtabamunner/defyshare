@@ -169,6 +169,12 @@ export const PlanProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (plansOpen) preloadCheckout();
   }, [plansOpen]);
 
+  // Paddle payment links and "update payment method" emails land on the default payment
+  // link (/pricing?_ptxn=txn_...). Paddle.js opens that transaction's checkout on load.
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).has('_ptxn')) preloadCheckout();
+  }, []);
+
   const openBillingPortal = useCallback(async () => {
     const token = tokenRef.current;
     if (!token) {
