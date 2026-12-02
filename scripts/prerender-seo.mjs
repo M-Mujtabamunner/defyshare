@@ -10,6 +10,8 @@ import { HOME_FAQ } from '../src/data/homeFaq.ts';
 import { allIntentPages } from '../src/data/intentPages.ts';
 import { GUIDES } from '../src/content/guides.ts';
 import { DOCS } from '../src/content/info.ts';
+import { PRICING_FAQ, PRICING_NOTE } from '../src/content/pricing.ts';
+import { PLANS } from '../src/lib/plans.ts';
 
 const sitemapOnly = process.argv.includes('--sitemap-only');
 const pages = allSeoPages();
@@ -110,7 +112,7 @@ const renderIntent = (p) => {
 };
 
 const FOOTER =
-  '<p><a href="/">Open DefyShare</a> · <a href="/guides">Guides</a> · <a href="/about">About</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/refund">Refunds</a> · <a href="/contact">Contact</a></p>';
+  '<p><a href="/">Open DefyShare</a> · <a href="/guides">Guides</a> · <a href="/pricing">Pricing</a> · <a href="/about">About</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/refund">Refunds</a> · <a href="/contact">Contact</a></p>';
 const MAIN = '<main style="max-width:48rem;margin:0 auto;padding:1rem;font-family:system-ui,sans-serif;line-height:1.6">';
 
 // Guide markup: **bold** and [label](/path).
@@ -128,6 +130,15 @@ const block = (b) => {
 const infoBody = (d) =>
   [MAIN, `<h1>${esc(d.title)}</h1>`, `<p>${esc(d.description)}</p>`,
     ...d.sections.map((s) => `<h2>${esc(s.h)}</h2>${s.p.map((t) => `<p>${esc(t)}</p>`).join('')}`), FOOTER, '</main>'].join('');
+
+const pricingBody = [
+  MAIN, '<h1>Pricing</h1>',
+  '<p>DefyShare is free for everyday files. Pick a paid plan only if you need to send bigger files. Every plan includes text and link sharing, folders and any file type.</p>',
+  ...PLANS.map((p) => `<h2>${esc(p.name)} — ${esc(p.price)}${p.id === 'free' ? '' : ' per month'}</h2><p>${esc(p.blurb)}</p><ul>${p.features.map((f) => `<li>${esc(f)}</li>`).join('')}</ul>`),
+  `<p>${esc(PRICING_NOTE)}</p>`,
+  `<h2>Questions</h2><dl>${PRICING_FAQ.map(({ q, a }) => `<dt>${esc(q)}</dt><dd>${esc(a)}</dd>`).join('')}</dl>`,
+  FOOTER, '</main>',
+].join('');
 
 const guidesIndexBody = [
   MAIN, '<h1>Guides</h1>',
@@ -169,7 +180,7 @@ for (const p of pages) {
   const file = p.path === '/' ? 'dist/index.html' : path.join('dist', `${p.path.slice(1)}.html`);
   await mkdir(path.dirname(file), { recursive: true });
   const html = render(p);
-  const body = p.path === '/' ? homeBody : p.path === '/guides' ? guidesIndexBody : DOCS[p.path] ? infoBody(DOCS[p.path]) : null;
+  const body = p.path === '/' ? homeBody : p.path === '/guides' ? guidesIndexBody : p.path === '/pricing' ? pricingBody : DOCS[p.path] ? infoBody(DOCS[p.path]) : null;
   let out = body ? setTag(html, /<div id="root"><\/div>/, `<div id="root">${body}</div>`) : html;
   if (p.path === '/guides') out = out.replace('</head>', ADSENSE);
   await writeFile(file, out);

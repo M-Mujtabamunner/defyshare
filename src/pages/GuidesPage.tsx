@@ -43,6 +43,7 @@ const Footer = () => (
   <footer className="mt-16 pt-6 border-t border-border flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted-foreground">
     <a href="/" className="hover:text-foreground">Open DefyShare</a>
     <Link to="/guides" className="hover:text-foreground">Guides</Link>
+    <a href="/pricing" className="hover:text-foreground">Pricing</a>
     <a href="/about" className="hover:text-foreground">About</a>
     <a href="/privacy" className="hover:text-foreground">Privacy</a>
     <a href="/terms" className="hover:text-foreground">Terms</a>

@@ -545,6 +545,7 @@ const Index = ({ intent }: { intent?: IntentPage }) => {
             <p>© {new Date().getFullYear()} DefyShare</p>
             <nav className="flex flex-wrap gap-x-5 gap-y-1">
               <a href="/guides" className="hover:text-foreground">Guides</a>
+              <a href="/pricing" className="hover:text-foreground">Pricing</a>
               <a href="/about" className="hover:text-foreground">About</a>
               <a href="/privacy" className="hover:text-foreground">Privacy</a>
               <a href="/terms" className="hover:text-foreground">Terms</a>
