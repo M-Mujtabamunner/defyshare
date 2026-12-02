@@ -17,6 +17,8 @@ const PressPage = lazy(() => import("./pages/PressPage"));
 const VsPage = lazy(() => import("./pages/VsPage"));
 const SeoDynamicPage = lazy(() => import("./pages/SeoDynamicPage"));
 const InfoPage = lazy(() => import("./pages/InfoPage"));
+const GuidesIndex = lazy(() => import("./pages/GuidesPage").then((m) => ({ default: m.GuidesIndex })));
+const GuideArticle = lazy(() => import("./pages/GuidesPage").then((m) => ({ default: m.GuideArticle })));
 import { PoweredByBadge } from "./components/PoweredByBadge";
 
 
@@ -44,6 +46,9 @@ const App = () => (
             <Route path="/privacy" element={<InfoPage />} />
             <Route path="/terms" element={<InfoPage />} />
             <Route path="/contact" element={<InfoPage />} />
+            <Route path="/refund" element={<InfoPage />} />
+            <Route path="/guides" element={<GuidesIndex />} />
+            <Route path="/guides/:slug" element={<GuideArticle />} />
 
             {/* Comparison pages: /vs/snapdrop */}
             <Route path="/vs/:competitor" element={<VsPage />} />

@@ -544,9 +544,11 @@ const Index = ({ intent }: { intent?: IntentPage }) => {
           <footer className="mt-20 pt-6 pb-16 border-t border-border flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 text-sm text-muted-foreground">
             <p>© {new Date().getFullYear()} DefyShare</p>
             <nav className="flex flex-wrap gap-x-5 gap-y-1">
+              <a href="/guides" className="hover:text-foreground">Guides</a>
               <a href="/about" className="hover:text-foreground">About</a>
               <a href="/privacy" className="hover:text-foreground">Privacy</a>
               <a href="/terms" className="hover:text-foreground">Terms</a>
+              <a href="/refund" className="hover:text-foreground">Refunds</a>
               <a href="/contact" className="hover:text-foreground">Contact</a>
               <a href="/press" className="hover:text-foreground">Press</a>
             </nav>

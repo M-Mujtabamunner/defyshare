@@ -8,6 +8,8 @@ import path from 'node:path';
 import { allSeoPages, SITE_URL } from '../src/data/seoMeta.ts';
 import { HOME_FAQ } from '../src/data/homeFaq.ts';
 import { allIntentPages } from '../src/data/intentPages.ts';
+import { GUIDES } from '../src/content/guides.ts';
+import { DOCS } from '../src/content/info.ts';
 
 const sitemapOnly = process.argv.includes('--sitemap-only');
 const pages = allSeoPages();
@@ -19,9 +21,9 @@ const urlFor = (p) => (p.path === '/' ? `${SITE_URL}/` : `${SITE_URL}${p.path}`)
 const sitemap = [
   '<?xml version="1.0" encoding="UTF-8"?>',
   '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-  ...pages.map(
+  ...[...pages, ...GUIDES.map((g) => ({ path: `/guides/${g.slug}`, changefreq: 'monthly', priority: 0.8, lastmod: g.updated }))].map(
     (p) =>
-      `  <url><loc>${urlFor(p)}</loc><lastmod>${today}</lastmod><changefreq>${p.changefreq}</changefreq><priority>${p.priority.toFixed(1)}</priority></url>`,
+      `  <url><loc>${urlFor(p)}</loc><lastmod>${p.lastmod ?? today}</lastmod><changefreq>${p.changefreq}</changefreq><priority>${p.priority.toFixed(1)}</priority></url>`,
   ),
   '</urlset>',
   '',
@@ -90,7 +92,7 @@ const intentBody = (p) => {
     `<h2>Tips</h2><ul>${li(p.tips)}</ul>`,
     `<h2>Questions</h2><dl>${p.faq.map((f) => `<dt>${esc(f.q)}</dt><dd>${esc(f.a)}</dd>`).join('')}</dl>`,
     `<h2>Related</h2><ul>${p.related.map((r) => `<li><a href="${r.path}">${esc(r.label)}</a></li>`).join('')}</ul>`,
-    '<p><a href="/">Open DefyShare</a> · <a href="/about">About</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/contact">Contact</a></p>',
+    FOOTER,
     '</main>',
   ].join('');
 };
@@ -107,6 +109,42 @@ const renderIntent = (p) => {
   return setTag(html, /<div id="root"><\/div>/, `<div id="root">${intentBody(p)}</div>`);
 };
 
+const FOOTER =
+  '<p><a href="/">Open DefyShare</a> · <a href="/guides">Guides</a> · <a href="/about">About</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/refund">Refunds</a> · <a href="/contact">Contact</a></p>';
+const MAIN = '<main style="max-width:48rem;margin:0 auto;padding:1rem;font-family:system-ui,sans-serif;line-height:1.6">';
+
+// Guide markup: **bold** and [label](/path).
+const inline = (t) =>
+  esc(t)
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1</a>');
+const block = (b) => {
+  if (typeof b === 'string') return `<p>${inline(b)}</p>`;
+  if (b.ul) return `<ul>${b.ul.map((t) => `<li>${inline(t)}</li>`).join('')}</ul>`;
+  if (b.ol) return `<ol>${b.ol.map((t) => `<li>${inline(t)}</li>`).join('')}</ol>`;
+  return `<p><strong>Tip:</strong> ${inline(b.tip)}</p>`;
+};
+
+const infoBody = (d) =>
+  [MAIN, `<h1>${esc(d.title)}</h1>`, `<p>${esc(d.description)}</p>`,
+    ...d.sections.map((s) => `<h2>${esc(s.h)}</h2>${s.p.map((t) => `<p>${esc(t)}</p>`).join('')}`), FOOTER, '</main>'].join('');
+
+const guidesIndexBody = [
+  MAIN, '<h1>Guides</h1>',
+  '<p>Practical help for moving files, photos and text between your own phones, tablets and computers — including options that are not DefyShare.</p>',
+  `<ul>${GUIDES.map((g) => `<li><a href="/guides/${g.slug}">${esc(g.title)}</a> — ${esc(g.description)}</li>`).join('')}</ul>`,
+  FOOTER, '</main>',
+].join('');
+
+const guideBody = (g) =>
+  [MAIN, '<p><a href="/guides">All guides</a></p>', `<article><h1>${esc(g.title)}</h1>`,
+    `<p>By the DefyShare team · Updated ${g.updated} · ${g.readMinutes} min read</p>`, `<p>${esc(g.intro)}</p>`,
+    ...g.sections.map((s) => `<h2>${esc(s.h)}</h2>${s.blocks.map(block).join('')}`), '</article>', FOOTER, '</main>'].join('');
+
+// Ads run only on the written guides, never on the sharing tool itself.
+const ADSENSE =
+  '    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3440868789646344" crossorigin="anonymous"></script>\n  </head>';
+
 const homeBody = [
   '<main style="max-width:64rem;margin:0 auto;padding:1rem;font-family:system-ui,sans-serif">',
   '<h1>DefyShare: share files and text between your devices on the same Wi-Fi</h1>',
@@ -117,8 +155,8 @@ const homeBody = [
   '<li>Choose who gets them: everyone, one or more devices, or a group.</li>',
   '<li>Download them on the other device. Everything is deleted after 3 hours.</li></ol>',
   `<h2>Frequently asked questions</h2><dl>${HOME_FAQ.map(({ q, a }) => `<dt>${esc(q)}</dt><dd>${esc(a)}</dd>`).join('')}</dl>`,
-  `<h2>Guides</h2><ul>${intents.filter((p) => p.path.endsWith('-between-devices')).map((p) => `<li><a href="${p.path}">${esc(p.h1)}</a></li>`).join('')}</ul>`,
-  '<p><a href="/about">About</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/contact">Contact</a></p>',
+  `<h2>Guides</h2><ul>${GUIDES.map((g) => `<li><a href="/guides/${g.slug}">${esc(g.title)}</a></li>`).join('')}</ul>`,
+  FOOTER,
   '</main>',
 ].join('');
 
@@ -131,7 +169,26 @@ for (const p of pages) {
   const file = p.path === '/' ? 'dist/index.html' : path.join('dist', `${p.path.slice(1)}.html`);
   await mkdir(path.dirname(file), { recursive: true });
   const html = render(p);
-  await writeFile(file, p.path === '/' ? setTag(html, /<div id="root"><\/div>/, `<div id="root">${homeBody}</div>`) : html);
+  const body = p.path === '/' ? homeBody : p.path === '/guides' ? guidesIndexBody : DOCS[p.path] ? infoBody(DOCS[p.path]) : null;
+  let out = body ? setTag(html, /<div id="root"><\/div>/, `<div id="root">${body}</div>`) : html;
+  if (p.path === '/guides') out = out.replace('</head>', ADSENSE);
+  await writeFile(file, out);
+  written++;
+}
+await mkdir('dist/guides', { recursive: true });
+for (const g of GUIDES) {
+  const html = render({ path: `/guides/${g.slug}`, title: `${g.title} | DefyShare`, description: g.description });
+  const ld = JSON.stringify({
+    '@context': 'https://schema.org', '@type': 'Article', headline: g.title, description: g.description,
+    datePublished: g.published, dateModified: g.updated,
+    author: { '@type': 'Organization', name: 'DefyShare' }, publisher: { '@id': 'https://defyshare.app/#organization' },
+    mainEntityOfPage: `${SITE_URL}/guides/${g.slug}`,
+  });
+  const out = setTag(html, /<div id="root"><\/div>/, `<div id="root">${guideBody(g)}</div>`)
+    .replace('</head>', `    <script type="application/ld+json">${ld}</script>
+  </head>`)
+    .replace('</head>', ADSENSE);
+  await writeFile(`dist/guides/${g.slug}.html`, out);
   written++;
 }
 console.log(`prerender: ${written} pages, sitemap: ${pages.length} urls, sitemap-1-2k: ${intents.length} urls`);

@@ -97,6 +97,8 @@ const STATIC_PAGES: SeoMeta[] = [
   meta('/privacy', 'Privacy Policy | DefyShare', ['How DefyShare handles the files and text you share: stored temporarily for your network only and permanently deleted after 3 hours.'], 0.3),
   meta('/terms', 'Terms of Use | DefyShare', ['The terms for using DefyShare, the free file and text sharing tool for devices on the same network.'], 0.3),
   meta('/contact', 'Contact DefyShare', ['Questions, feedback or partnership ideas? Get in touch with the DefyShare team.'], 0.3),
+  meta('/refund', 'Refund Policy | DefyShare', ['How refunds and cancellations work for DefyShare Plus and Pro: full refund within 14 days of any payment, cancel anytime.'], 0.3),
+  meta('/guides', 'DefyShare Guides — Moving Files Between Your Devices', ['Practical, tested guides for moving photos, videos, documents and text between iPhone, Android, Windows, Mac and Linux.'], 0.8, 'weekly'),
 ];
 
 const alternativeMeta = (c: (typeof COMPETITORS)[number]) =>
