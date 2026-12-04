@@ -115,9 +115,20 @@ export async function handleAdmin(passcode, env = process.env) {
     seen(r, f.created_at);
   }
   for (const t of list(texts)) {
-    const r = room(t.room_key);
-    if (t.sender_name) r.names.add(t.sender_name);
-    r.texts++;
+    // "meta:<room>" rows are a room's saved groups (JSON with ownerName), not messages.
+    const isMeta = String(t.room_key).startsWith('meta:');
+    const r = room(isMeta ? String(t.room_key).slice(5) : t.room_key);
+    if (isMeta) {
+      try {
+        const m = JSON.parse(t.content);
+        if (m?.ownerName) r.names.add(m.ownerName);
+      } catch {
+        /* not JSON */
+      }
+    } else {
+      if (t.sender_name) r.names.add(t.sender_name);
+      r.texts++;
+    }
     seen(r, t.created_at);
   }
   const where = await locate([...rooms.values()].map((r) => r.ip));
@@ -158,13 +169,13 @@ export async function handleAdmin(passcode, env = process.env) {
         files_all_time: list(history).length,
         bytes_all_time: totalBytes,
         live_files: liveFiles.length,
-        live_texts: list(texts).length,
+        live_texts: list(texts).filter((t) => !String(t.room_key).startsWith("meta:")).length,
         countries: new Set(people.map((p) => p.location?.country).filter(Boolean)).size,
       },
       people,
       files: liveFiles,
       history: list(history),
-      texts: list(texts),
+      texts: list(texts).filter((t) => !String(t.room_key).startsWith("meta:")),
       accounts,
       subscriptions: subsList,
       customers: custList,
