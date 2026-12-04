@@ -24,8 +24,8 @@ const paddle = (env) =>
   }));
 
 // --- Supabase (service role: these tables are closed to browsers) ---
-const sbUrl = (env) => env.SUPABASE_URL || env.VITE_SUPABASE_URL || DEFAULT_SUPABASE_URL;
-const sbAdmin = (env) => {
+export const sbUrl = (env) => env.SUPABASE_URL || env.VITE_SUPABASE_URL || DEFAULT_SUPABASE_URL;
+export const sbAdmin = (env) => {
   const key = env.SUPABASE_SERVICE_ROLE_KEY;
   if (!key) throw new Error('SUPABASE_SERVICE_ROLE_KEY is not set');
   return { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' };
@@ -36,7 +36,7 @@ async function rpc(env, fn, args) {
   if (!res.ok) throw new Error(`${fn} ${res.status}: ${await res.text()}`);
 }
 
-async function select(env, table, query) {
+export async function select(env, table, query) {
   const res = await fetch(`${sbUrl(env)}/rest/v1/${table}?${query}`, { headers: sbAdmin(env) });
   if (!res.ok) throw new Error(`${table} ${res.status}: ${await res.text()}`);
   return res.json();
